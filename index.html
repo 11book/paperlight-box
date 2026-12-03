@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>纸影灯箱 · 小侠工坊</title>
+<meta name="description" content="墙上一只纸雕灯箱：纸片有厚度、有刀口，背后一盏灯把纸咬透，前一层接住后一层的影子。小侠工坊出品。" />
+<style>
+  :root {
+    --ink: #16333a;
+    --ink-deep: #0b1b20;
+    --vermilion: #c8452c;
+    --paper: #f2e8d5;
+    --brass: #b98a4a;
+    --brass-hi: #e0bb7d;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background:
+      radial-gradient(38% 62% at 26% 42%, #2a4a48 0%, #17313a 42%, #0b1b20 72%, #060f12 100%),
+      #060f12;
+    color: var(--paper);
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* 灯箱在墙上的那团光 */
+  .pool {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(26% 46% at 24% 46%, rgba(255,206,140,.16) 0%, rgba(255,206,140,.05) 42%, rgba(0,0,0,0) 70%);
+  }
+  #stage { position: fixed; inset: 0; }
+  canvas { display: block; }
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 45% 45%, rgba(0,0,0,0) 52%, rgba(0,0,0,.34) 100%);
+  }
+  .grain {
+    position: fixed; inset: -20%; pointer-events: none; opacity: .05;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px);
+    mix-blend-mode: overlay;
+  }
+
+  /* 左上角品牌 */
+  .brand {
+    position: fixed; left: 3.2vw; top: 3.4vh; z-index: 3;
+    font-size: clamp(11px, .85vw, 13px); letter-spacing: .34em;
+    color: rgba(242,232,213,.5);
+  }
+  .brand b { font-weight: 400; color: rgba(224,187,125,.78); }
+
+  /* 右侧台词区：全屏横构图的主角之一 */
+  .chapter {
+    position: fixed; right: 7vw; top: 50%; transform: translateY(-50%);
+    width: 24vw; max-width: 420px; z-index: 3;
+    display: flex; flex-direction: column; gap: 2.2vh;
+  }
+  .chapter .kicker {
+    font-size: clamp(10px, .78vw, 12px); letter-spacing: .38em;
+    color: rgba(224,187,125,.72);
+  }
+  .chapter h1 {
+    margin: 0; font-weight: 400; font-size: clamp(16px, 1.5vw, 24px);
+    letter-spacing: .22em; color: rgba(242,232,213,.62); line-height: 1.7;
+  }
+  .chapter .poem {
+    margin: 0; font-size: clamp(22px, 2.5vw, 42px); line-height: 1.55;
+    letter-spacing: .18em; color: #f6eddc;
+    text-shadow: 0 1px 22px rgba(255,198,120,.25);
+  }
+  .chapter .rule {
+    width: 4.4vw; height: 1px; background: linear-gradient(90deg, rgba(224,187,125,.9), rgba(224,187,125,0));
+  }
+  .chapter .note {
+    margin: 0; font-size: clamp(10px, .82vw, 13px); line-height: 2;
+    letter-spacing: .16em; color: rgba(242,232,213,.4);
+  }
+  .chapter dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .8vh 1.2vw; }
+  .chapter dt { font-size: clamp(9px, .72vw, 11px); letter-spacing: .22em; color: rgba(224,187,125,.5); }
+  .chapter dd { margin: 0; font-size: clamp(9px, .72vw, 11px); letter-spacing: .18em; color: rgba(242,232,213,.36); }
+
+  /* 灯箱下的铜牌 */
+  .plaque {
+    position: fixed; left: 7.6vw; bottom: 11vh; z-index: 3;
+    display: flex; align-items: center; gap: 1vw;
+    padding: .8vh 1.4vw;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #c79a58 0%, #a97b3f 55%, #8d6430 100%);
+    box-shadow: 0 2px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.32), 0 12px 40px rgba(255,190,120,.12);
+  }
+  .plaque .num { font-size: clamp(10px, .8vw, 12px); letter-spacing: .28em; color: #4a3518; opacity: .9; white-space: nowrap; }
+  .plaque .line { font-size: clamp(12px, 1.05vw, 16px); letter-spacing: .2em; color: #2b1d0b; }
+  .plaque .rule { width: 1px; align-self: stretch; background: rgba(60,40,12,.4); }
+  .plaque .credit { font-size: clamp(9px, .68vw, 10px); letter-spacing: .2em; color: rgba(60,40,12,.6); margin-left: .4vw; }
+
+  /* 换幕铜钉 */
+  .rail {
+    position: fixed; left: 7.6vw; bottom: 7.2vh; z-index: 3;
+    display: flex; gap: .75vw; align-items: center;
+  }
+  .rail button {
+    width: 24px; height: 24px; padding: 0; cursor: pointer;
+    border: 1px solid rgba(185,138,74,.5); border-radius: 50%;
+    background: rgba(185,138,74,.1); color: rgba(242,232,213,.62);
+    font: inherit; font-size: 11px; letter-spacing: .04em;
+    transition: background .25s, color .25s, transform .25s;
+  }
+  .rail button:hover { background: rgba(185,138,74,.28); color: #f2e8d5; transform: translateY(-1px); }
+  .rail button[aria-current="true"] { background: #b98a4a; color: #20160a; border-color: #e0bb7d; }
+
+  /* 右下角操作提示 */
+  .hint {
+    position: fixed; right: 7vw; bottom: 6vh; z-index: 3; text-align: right;
+    font-size: clamp(9px, .72vw, 11px); letter-spacing: .18em;
+    color: rgba(242,232,213,.3); line-height: 2;
+  }
+  .stamp {
+    position: fixed; right: 7vw; top: 4vh; z-index: 3;
+    width: 46px; height: 46px; border: 1px solid rgba(200,69,44,.5);
+    display: grid; place-items: center; border-radius: 3px;
+    font-size: 11px; letter-spacing: .1em; color: rgba(200,69,44,.75);
+    line-height: 1.2; text-align: center;
+  }
+  noscript p { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); letter-spacing: .2em; }
+</style>
+</head>
+<body>
+  <div class="pool" aria-hidden="true"></div>
+  <main id="stage" aria-label="纸影灯箱"></main>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <header class="brand">小侠工坊 · <b>纸影灯箱</b></header>
+  <aside class="stamp" aria-label="编号">壹<br />NO.01</aside>
+
+  <section class="chapter" aria-label="本幕">
+    <p class="kicker">纸雕 · 灯箱 · 手作</p>
+    <h1>《小侠的夏天》</h1>
+    <i class="rule" aria-hidden="true"></i>
+    <p class="poem" id="chapterLine">风很软，海很亮</p>
+    <dl>
+      <dt>纸层</dt><dd>三层纸雕 · 有厚度有刀口</dd>
+      <dt>光源</dt><dd>箱内一盏 · 手提灯随行</dt>
+      <dt>操作</dt><dd>点击换幕 · 拖动视角</dd>
+    </dl>
+    <p class="note">纸是真的有厚度，侧面能看见纸边。<br />灯在箱子里，影子落在后面那层上。</p>
+  </section>
+
+  <footer class="plaque" id="plaque">
+    <span class="num" id="act">第一幕</span>
+    <i class="rule" aria-hidden="true"></i>
+    <span class="line" id="caption">风很软，海很亮</span>
+    <small class="credit">纸雕 · 灯箱 · 手作</small>
+  </footer>
+
+  <nav class="rail" id="rail" aria-label="换幕">
+    <button type="button" data-act="0" aria-current="true">一</button>
+    <button type="button" data-act="1">二</button>
+    <button type="button" data-act="2">三</button>
+  </nav>
+
+  <aside class="hint">移动鼠标 · 手提灯跟随<br />滚轮 / 方向键 · 换一幕</aside>
+  <noscript><p>这个灯箱需要开启 JavaScript 才能点亮。</p></noscript>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./src/stage.js"></script>
+</body>
+</html>

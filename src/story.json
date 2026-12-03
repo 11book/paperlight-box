@@ -1,0 +1,30 @@
+{
+  "title": "小侠的夏天",
+  "acts": [
+    {
+      "no": "第一幕",
+      "line": "风很软，海很亮",
+      "hero": "far",
+      "boy": true,
+      "warm": 0.0,
+      "radius": 1.86
+    },
+    {
+      "no": "第二幕",
+      "line": "栈桥尽头，云在走",
+      "hero": "sea",
+      "boy": false,
+      "warm": 0.28,
+      "radius": 1.74
+    },
+    {
+      "no": "第三幕",
+      "line": "灯熄了，浪还在响",
+      "hero": "night",
+      "boy": false,
+      "warm": -0.18,
+      "radius": 1.94,
+      "dim": 0.42
+    }
+  ]
+}
