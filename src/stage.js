@@ -242,6 +242,7 @@ async function buildHero(key, z, scale, yOff = 0) {
   await buildHero("far", -0.070, 1.00);
   await buildHero("sea", -0.070, 1.00);
   await buildHero("night", -0.070, 1.00, 0.0);
+  document.body.dataset.plxReady = "1";   // 纸片全部建完才算就绪
 })();
 
 function showHero(key, showBoy) {
@@ -520,4 +521,4 @@ window.addEventListener("resize", () => {
   grade.setSize(window.innerWidth, window.innerHeight);
 });
 
-document.body.dataset.plxReady = "1";
+
